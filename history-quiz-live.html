@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Souls On Earth — History Survival Quiz Live (9:16)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@600;700;800&display=swap">
+<style>
+:root{
+  --obsidian:#0a0807;
+  --obsidian-2:#15100e;
+  --card:#191310;
+  --card-hi:#221914;
+  --bone:#f4ecdb;
+  --smoke:#9b8f80;
+  --hair:rgba(244,236,219,.12);
+  --ember:#ff6a2b;
+  --ember-hot:#ffc257;
+  --gold:#e8b86d;
+  --blood:#ff4238;
+  --grow:#5fe39b;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  padding:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#050403;
+  color:var(--bone);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,Helvetica,sans-serif;
+}
+body{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.display{font-family:"Bebas Neue","Arial Narrow",Impact,sans-serif;letter-spacing:.05em}
+.mono{font-family:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+
+/* Native 9:16 portrait stage on phones/OBS (1080x1920) & centered 9:16 broadcast preview on desktop */
+.stage{
+  position:relative;
+  width:100%;
+  height:100dvh;
+  max-width:56.25dvh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  background:
+    radial-gradient(120% 55% at 50% 100%, rgba(255,106,43,.20) 0%, rgba(255,106,43,0) 62%),
+    radial-gradient(95% 40% at 50% 0%, rgba(232,184,109,.12) 0%, rgba(232,184,109,0) 65%),
+    linear-gradient(180deg,#0f0b09 0%,#090706 55%,#120b08 100%);
+  border-left:1px solid var(--hair);
+  border-right:1px solid var(--hair);
+}
+@media (max-aspect-ratio: 3/4){
+  .stage{max-width:100%;border-left:0;border-right:0}
+}
+
+/* Floating ember motes */
+.embers{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.embers i{
+  position:absolute;
+  bottom:-6vh;
+  left:var(--x);
+  width:var(--s);
+  height:var(--s);
+  border-radius:50%;
+  opacity:0;
+  background:radial-gradient(circle,rgba(255,194,87,.95) 0%,rgba(255,106,43,0) 72%);
+  animation:rise var(--t) linear var(--d) infinite;
+}
+@keyframes rise{
+  0%{transform:translate(0,0);opacity:0}
+  15%{opacity:.48}
+  55%{transform:translate(8px,-52vh);opacity:.38}
+  100%{transform:translate(-6px,-108vh);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.embers{display:none}}
+
+/* Top channel chrome */
+.topbar{
+  position:relative;
+  z-index:4;
+  display:flex;
+  align-items:center;
+  gap:clamp(8px,2vw,12px);
+  padding:clamp(10px,1.5vh,16px) clamp(12px,3vw,18px);
+  border-bottom:1px solid var(--hair);
+  background:rgba(10,8,7,.82);
+  backdrop-filter:blur(8px);
+  flex-shrink:0;
+}
+.avatar{
+  width:min(10vw,5.6vh);
+  height:min(10vw,5.6vh);
+  border-radius:50%;
+  object-fit:cover;
+  border:2px solid var(--gold);
+  flex-shrink:0;
+}
+.brand-col{flex:1;min-width:0}
+.brand-name{
+  font-size:min(4.2vw,2.35vh);
+  font-weight:800;
+  line-height:1.1;
+  color:var(--bone);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.brand-sub{
+  display:flex;
+  align-items:center;
+  gap:min(2vw,1.1vh);
+  margin-top:4px;
+  font-size:min(2.6vw,1.45vh);
+  color:var(--smoke);
+  font-weight:700;
+}
+.live-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:min(1.2vw,.7vh);
+  background:var(--blood);
+  color:#fff;
+  border-radius:6px;
+  padding:2px min(2vw,1.1vh);
+  font-size:min(2.4vw,1.35vh);
+  font-weight:900;
+  letter-spacing:.06em;
+}
+.live-pill::before{
+  content:"";
+  width:min(1.5vw,.85vh);
+  height:min(1.5vw,.85vh);
+  border-radius:50%;
+  background:#fff;
+  animation:pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.28}}
+
+.ctrl-row{display:flex;gap:min(1.8vw,1vh);flex-shrink:0}
+.ctrl-btn{
+  width:min(8vw,4.4vh);
+  height:min(8vw,4.4vh);
+  border-radius:50%;
+  border:1px solid var(--hair);
+  background:rgba(255,255,255,.07);
+  color:var(--bone);
+  font-size:min(3.5vw,1.95vh);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+.ctrl-btn.off{opacity:.42}
+
+/* Main arena sized inside YouTube mobile vertical safe zone */
+.arena{
+  position:relative;
+  z-index:3;
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-evenly;
+  padding:min(2.4vw,1.35vh) min(4.2vw,2.3vh);
+  gap:min(2vw,1.1vh);
+}
+
+/* Status + Timer Row */
+.meta-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.topic-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:min(1.4vw,.8vh) min(3vw,1.7vh);
+  border-radius:999px;
+  background:rgba(255,194,87,.14);
+  border:1px solid rgba(255,194,87,.38);
+  color:var(--ember-hot);
+  font-size:min(3vw,1.65vh);
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+.round-pill{
+  font-size:min(2.9vw,1.6vh);
+  color:var(--smoke);
+  font-weight:700;
+}
+
+/* Hook + Countdown Centerpiece */
+.hook-card{
+  background:linear-gradient(180deg,rgba(33,24,19,.94) 0%,rgba(20,15,12,.96) 100%);
+  border:1.5px solid rgba(232,184,109,.28);
+  border-radius:min(4vw,2.2vh);
+  padding:min(3.2vw,1.8vh) min(3.8vw,2.1vh);
+  box-shadow:0 16px 40px rgba(0,0,0,.5);
+  display:flex;
+  flex-direction:column;
+  gap:min(2vw,1.1vh);
+}
+.hook-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+}
+.phase-label{
+  font-size:min(2.8vw,1.55vh);
+  font-weight:900;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:var(--gold);
+}
+.phase-label.urgent{color:var(--blood)}
+.phase-label.reveal{color:var(--grow)}
+
+/* SVG Countdown Ring */
+.timer-wrap{
+  position:relative;
+  width:min(14.5vw,8.2vh);
+  height:min(14.5vw,8.2vh);
+  flex-shrink:0;
+}
+.timer-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:rgba(244,236,219,.12);stroke-width:6.5}
+.ring-fg{
+  fill:none;
+  stroke:var(--ember-hot);
+  stroke-width:6.5;
+  stroke-linecap:round;
+  transition:stroke-dashoffset .25s linear,stroke .25s ease;
+}
+.ring-fg.urgent{stroke:var(--blood)}
+.ring-fg.reveal{stroke:var(--grow)}
+.timer-num{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:min(5.2vw,2.9vh);
+  font-weight:800;
+  color:var(--bone);
+}
+
+.question{
+  margin:0;
+  font-size:min(4.8vw,2.65vh);
+  font-weight:800;
+  line-height:1.18;
+  color:var(--bone);
+  letter-spacing:-.015em;
+}
+
+/* Options List */
+.options{
+  display:flex;
+  flex-direction:column;
+  gap:min(2vw,1.1vh);
+}
+.opt{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:min(2.6vw,1.45vh);
+  padding:min(2.6vw,1.45vh) min(3.5vw,1.9vh);
+  border-radius:min(3.2vw,1.8vh);
+  background:var(--card);
+  border:1.5px solid var(--hair);
+  transition:transform .25s ease,border-color .25s ease,background .25s ease,opacity .25s ease;
+  overflow:hidden;
+}
+.opt-fill{
+  position:absolute;
+  inset:0 auto 0 0;
+  width:0%;
+  background:rgba(255,194,87,.09);
+  transition:width .55s cubic-bezier(.22,.61,.36,1);
+  pointer-events:none;
+}
+.opt-key{
+  position:relative;
+  z-index:1;
+  width:min(7.8vw,4.3vh);
+  height:min(7.8vw,4.3vh);
+  border-radius:min(2.2vw,1.2vh);
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.18);
+  color:var(--ember-hot);
+  font-size:min(3.8vw,2.1vh);
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.opt-text{
+  position:relative;
+  z-index:1;
+  flex:1;
+  font-size:min(3.5vw,1.95vh);
+  font-weight:700;
+  line-height:1.22;
+  color:var(--bone);
+}
+.opt-badge{
+  position:relative;
+  z-index:1;
+  font-size:min(2.9vw,1.6vh);
+  font-weight:800;
+  opacity:0;
+  transition:opacity .25s ease;
+  white-space:nowrap;
+}
+.opt.correct{
+  border-color:var(--grow);
+  background:rgba(95,227,155,.14);
+  transform:scale(1.015);
+}
+.opt.correct .opt-key{
+  background:var(--grow);
+  border-color:var(--grow);
+  color:#08160d;
+}
+.opt.correct .opt-fill{background:rgba(95,227,155,.16)}
+.opt.correct .opt-badge{opacity:1;color:var(--grow)}
+.opt.wrong{opacity:.42}
+
+/* Verified Fact Reveal Drawer */
+.proof-card{
+  border-radius:min(3.2vw,1.8vh);
+  border:1.5px solid rgba(95,227,155,.32);
+  background:rgba(16,24,19,.88);
+  padding:min(2.6vw,1.45vh) min(3.5vw,1.9vh);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:min(1.1vw,.62vh);
+  transition:border-color .3s ease,background .3s ease;
+}
+.proof-card.waiting{
+  border-color:rgba(244,236,219,.14);
+  background:rgba(25,19,16,.76);
+}
+.proof-kicker{
+  font-size:min(2.5vw,1.38vh);
+  font-weight:900;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--grow);
+}
+.proof-card.waiting .proof-kicker{color:var(--ember-hot)}
+.proof-text{
+  font-size:min(3vw,1.66vh);
+  line-height:1.34;
+  color:rgba(244,236,219,.95);
+  font-weight:600;
+}
+
+/* Progress + Safe-Zone Bottom CTA Banner */
+.bar-track{
+  width:100%;
+  height:min(1.4vw,.78vh);
+  border-radius:999px;
+  background:rgba(255,255,255,.10);
+  overflow:hidden;
+  flex-shrink:0;
+}
+.bar-fill{
+  height:100%;
+  width:100%;
+  background:linear-gradient(90deg,var(--ember),var(--ember-hot));
+  transform-origin:left center;
+  transition:width .2s linear;
+}
+.bar-fill.reveal{background:linear-gradient(90deg,#2dc477,var(--grow))}
+
+.chat-cta{
+  background:linear-gradient(90deg,#d81919 0%,#ff2f22 50%,#d81919 100%);
+  color:#fff;
+  text-align:center;
+  padding:min(2.5vw,1.38vh) min(3vw,1.65vh);
+  border-radius:min(2.8vw,1.55vh);
+  font-size:min(3.15vw,1.72vh);
+  font-weight:900;
+  letter-spacing:.04em;
+  white-space:nowrap;
+  box-shadow:0 8px 24px rgba(255,47,34,.32);
+  flex-shrink:0;
+}
+
+/* Leave comfortable clearance at the bottom so YouTube Mobile Vertical Live overlays don't cover options */
+.safe-footer{
+  position:relative;
+  z-index:3;
+  padding:min(1.8vw,1vh) min(4vw,2.2vh) calc(max(16px,5.2vh) + var(--safe-bottom));
+  border-top:1px solid var(--hair);
+  background:rgba(10,8,7,.88);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:min(2.6vw,1.45vh);
+  color:var(--smoke);
+  flex-shrink:0;
+}
+.safe-footer strong{color:var(--gold)}
+</style>
+</head>
+<body>
+<main class="stage" aria-live="polite">
+  <div class="embers" aria-hidden="true">
+    <i style="--x:6%;--s:10px;--t:22s;--d:-2s"></i>
+    <i style="--x:18%;--s:14px;--t:28s;--d:-9s"></i>
+    <i style="--x:31%;--s:9px;--t:19s;--d:-5s"></i>
+    <i style="--x:46%;--s:16px;--t:31s;--d:-14s"></i>
+    <i style="--x:63%;--s:11px;--t:24s;--d:-7s"></i>
+    <i style="--x:79%;--s:15px;--t:27s;--d:-18s"></i>
+    <i style="--x:91%;--s:10px;--t:21s;--d:-11s"></i>
+  </div>
+
+  <header class="topbar">
+    <img class="avatar" src="channels4_profile.jpg" alt="History Warrior">
+    <div class="brand-col">
+      <div class="brand-name">History Warrior · Survival Quiz</div>
+      <div class="brand-sub">
+        <span class="live-pill">LIVE</span>
+        <span class="mono" id="uptimeEl">00:00</span>
+        <span id="clockUtc" class="mono">--:-- UTC</span>
+      </div>
+    </div>
+    <div class="ctrl-row">
+      <button class="ctrl-btn" id="sfxBtn" type="button" aria-label="Toggle countdown audio cues" title="Toggle timer ticks & chimes">🔔</button>
+      <button class="ctrl-btn" id="musicBtn" type="button" aria-label="Toggle background music" title="Toggle background music">🔊</button>
+    </div>
+  </header>
+
+  <section class="arena">
+    <div class="meta-row">
+      <div class="topic-badge" id="topicEl">🚀 SPACE DISASTERS</div>
+      <div class="round-pill mono" id="roundEl">ROUND #01</div>
+    </div>
+
+    <div class="hook-card">
+      <div class="hook-top">
+        <div class="phase-label" id="phaseEl">GUESS BEFORE THE TIMER HITS ZERO</div>
+        <div class="timer-wrap" aria-label="Round countdown">
+          <svg viewBox="0 0 80 80">
+            <circle class="ring-bg" cx="40" cy="40" r="34"></circle>
+            <circle class="ring-fg" id="ringEl" cx="40" cy="40" r="34"></circle>
+          </svg>
+          <div class="timer-num mono" id="timerEl">15</div>
+        </div>
+      </div>
+      <h1 class="question" id="questionEl">Loading historical challenge…</h1>
+    </div>
+
+    <div class="options" id="optionsEl"></div>
+
+    <div class="proof-card waiting" id="proofCard">
+      <div class="proof-kicker" id="proofKicker">⚡ THINK FAST — NEXT REVEAL IN PROGRESS</div>
+      <div class="proof-text" id="proofText">Drop A, B, or C in the live chat right now before the answer locks in.</div>
+    </div>
+
+    <div class="bar-track"><div class="bar-fill" id="barEl"></div></div>
+    <div class="chat-cta" id="ctaEl">👇 COMMENT A, B, OR C IN LIVE CHAT NOW! 👇</div>
+  </section>
+
+  <footer class="safe-footer">
+    <span>Next question: <strong class="mono" id="nextQueueEl">Apollo 13 Survival</strong></span>
+    <span>Subscribe for full <strong>8+ min</strong> docs</span>
+  </footer>
+</main>
+
+<audio id="bgMusic" preload="auto" muted playsinline webkit-playsinline></audio>
+
+<script type="module">
+import { createPlaylist } from "./js/playlist.js";
+
+const GUESS_SECS = 15;
+const REVEAL_SECS = 11;
+const RING_CIRC = 2 * Math.PI * 34;
+
+const QUESTIONS = [
+  {
+    topic: "🚀 Space Disasters",
+    q: "Why did NASA stop letting astronauts carry regular wooden pencils in 1967?",
+    opts: ["They cost $128 each", "Floating graphite dust sparks fires in pure oxygen", "Zero gravity snapped every tip"],
+    ans: 1,
+    proof: "In pure-oxygen cabins, conductive graphite flakes and wood shavings float into electrical switches—turning a spark fatal. Fisher sold AG-7 space pens for $2.95–$6 each.",
+    nextDoc: "Watch: Why NASA Couldn't Use a Pencil in Space"
+  },
+  {
+    topic: "🚀 Apollo 13 Crisis",
+    q: "How did Apollo 13 astronauts keep from suffocating in CO2 with mismatched filters?",
+    opts: ["Duct tape, cardboard, and flight manuals", "Opened an airlock valve every hour", "Used spare Soviet oxygen tanks"],
+    ans: 0,
+    proof: "NASA's Mission Control built the 'mailbox' using plastic bags, torn cardboard manuals, hoses, and gray duct tape to jam square Command Module canisters into round Lunar Module holes.",
+    nextDoc: "Space Engineering Disasters"
+  },
+  {
+    topic: "🌊 Tsunami Miracle",
+    q: "How tall was the Fudai, Japan floodgate everyone mocked until the 2011 tsunami?",
+    opts: ["18 feet (5.5 meters)", "51 feet (15.5 meters)", "110 feet (33 meters)"],
+    ans: 1,
+    proof: "Mayor Kotoku Wamura refused to cut an inch off his 51-foot concrete gate in 1972. In 2011, a 66-foot wave slammed into the steel gate—and 3,000 villagers survived behind it.",
+    nextDoc: "Japanese Engineering Marvels"
+  },
+  {
+    topic: "⚔️ Ancient Warfare",
+    q: "Which weapon did 75-year-old Archimedes use in 213 BC to lift Roman warships out of the sea?",
+    opts: ["Greek Fire siphons", "A giant counterweighted Iron Claw crane", "Underwater chained mines"],
+    ans: 1,
+    proof: "Roman historian Polybius recorded the 'Claw of Archimedes'—a coastal crane arm that hooked Roman quinquereme prows, hoisted them skyward, and slammed them into Syracuse's harbor.",
+    nextDoc: "Watch: How Archimedes Terrified Rome"
+  },
+  {
+    topic: "🛸 Spacewalk Survival",
+    q: "Why couldn't cosmonaut Alexei Leonov re-enter Voskhod 2's airlock in 1965?",
+    opts: ["The hatch froze shut", "His suit ballooned rigid in vacuum", "His oxygen hose snapped in half"],
+    ans: 1,
+    proof: "With zero air pushing back outside, internal suit pressure turned Leonov's Berkut suit into an iron balloon. He had to bleed risky oxygen through a suit valve to squeeze inside head-first.",
+    nextDoc: "1965 Orbital Near-Miss"
+  },
+  {
+    topic: "💰 Weimar Collapse",
+    q: "How much did 1 loaf of bread cost in Berlin at the peak of 1923 hyperinflation?",
+    opts: ["250 Papiermarks", "12,000 Papiermarks", "Over 200 billion Papiermarks"],
+    ans: 2,
+    proof: "By November 1923, Germany's Papiermark collapsed so violently that bread hit roughly 200 billion marks—workers wheeled baskets of cash before prices jumped again by dinner.",
+    nextDoc: "Watch: How 1 Loaf Cost 201 Billion Marks"
+  },
+  {
+    topic: "🛡️ Viking Stand",
+    q: "In 1066, where did one lone Viking reportedly hold back an entire English army?",
+    opts: ["Stamford Bridge", "London Bridge", "Battle of Hastings ridge"],
+    ans: 0,
+    proof: "After King Harold Godwinson marched 185 miles in four days, one berserker blocked the narrow wooden crossing at Stamford Bridge until English soldiers speared him from beneath in a barrel.",
+    nextDoc: "Viking Battlefield Mysteries"
+  },
+  {
+    topic: "☢️ Chernobyl 1986",
+    q: "How long did Soviet authorities wait before ordering Pripyat's evacuation after Reactor 4 exploded?",
+    opts: ["2 hours", "36 hours", "9 days"],
+    ans: 1,
+    proof: "Reactor 4 blew at 1:23 AM on April 26, 1986—yet nearly 50,000 residents of Pripyat lived next door under deadly fallout for roughly 36 hours before evacuation buses finally rolled in.",
+    nextDoc: "Watch: Inside the Chernobyl Meltdown"
+  },
+  {
+    topic: "🏛️ Renaissance Gamble",
+    q: "What stunned Florence when Filippo Brunelleschi built the Cathedral's 149-ft dome in 1418?",
+    opts: ["He cast it from solid bronze", "He built it without wooden scaffolding support", "He imported marble blocks from Egypt"],
+    ans: 1,
+    proof: "No tree in Tuscany was tall enough to scaffold a 149-foot gap. Brunelleschi stacked over 4 million bricks in an interlocking herringbone spiral across a self-supporting double shell.",
+    nextDoc: "Florence Impossible Cathedral"
+  },
+  {
+    topic: "🛰️ Gemini 8 Spin",
+    q: "How fast were Neil Armstrong & David Scott spinning when Gemini 8's thruster jammed?",
+    opts: ["1 revolution per minute", "1 revolution per second", "10 revolutions per second"],
+    ans: 1,
+    proof: "Near blackout at roughly 1 revolution per second, Armstrong shut down main maneuvering thrusters and fired the reentry control ring—bringing the craft back under control with seconds left.",
+    nextDoc: "NASA's Closest Call Before Apollo 11"
+  },
+  {
+    topic: "🗼 Paris Icon",
+    q: "What unexpected invention saved the Eiffel Tower from being demolished in 1909?",
+    opts: ["A giant tourism rail lift", "Its height as a military radio antenna", "A royal treaty with Belgium"],
+    ans: 1,
+    proof: "Built on a 20-year permit for the 1889 World's Fair, the Eiffel Tower was nearly scrapped—until Gustave Eiffel funded radio experiments proving its 300-meter spire priceless for signals.",
+    nextDoc: "Why the Eiffel Tower Survived"
+  },
+  {
+    topic: "❄️ Skylab 1973",
+    q: "How did NASA rescue the overheating Skylab space station after its heat shield tore off?",
+    opts: ["Moved it into a higher frozen orbit", "Astronauts pushed a gold Mylar parasol outside", "Sprayed liquid nitrogen from Cargo ships"],
+    ans: 1,
+    proof: "With cabin temperatures climbing past 120°F, Pete Conrad's crew pushed a giant folding gold-reflective parasol through a tiny scientific airlock—dropping temperatures inside by 30+ degrees.",
+    nextDoc: "Orbital Fixes Under Pressure"
+  },
+  {
+    topic: "🧪 STS-7 Window",
+    q: "What tiny object gouged a 4-millimeter crater into Space Shuttle Challenger's windshield?",
+    opts: ["A stray bolt from Apollo", "A 0.2-millimeter fleck of paint", "A frozen fuel crystal"],
+    ans: 1,
+    proof: "At 17,500 mph (Mach 23), a microscopic 0.2mm speck of white paint hits with bullet-like kinetic energy—forcing NASA to replace the entire cockpit pane after landing.",
+    nextDoc: "Orbital Debris at Mach 23"
+  },
+  {
+    topic: "🏰 Constantinople 1453",
+    q: "How did Ottoman troops reportedly storm inside Constantinople's double walls on May 29, 1453?",
+    opts: ["Through a forgotten unlocked small sally gate", "By tunneling 3 miles under the sea", "After a treaty inside Hagia Sophia"],
+    ans: 0,
+    proof: "After 53 days of bombardment by giant cannons, defenders fighting on the shattered walls left the small Kerkoporta postern gate unlatched—letting the first enemy banner onto the ramparts.",
+    nextDoc: "Watch: How 1 Gate Ended an Empire"
+  },
+  {
+    topic: "⏳ Deep Time",
+    q: "Which event happened CLOSER in time to Cleopatra ruling Egypt than she lived to the Great Pyramid?",
+    opts: ["The construction of Stonehenge", "The Apollo 11 Moon landing (1969)", "Bronze Age Mycenae"],
+    ans: 1,
+    proof: "The Great Pyramid was completed around 2560 BC; Cleopatra lived around 30 BC (~2,530 years later). Apollo 11 landed in 1969 AD—under 2,000 years after Cleopatra.",
+    nextDoc: "Time Gaps That Break Brains"
+  },
+  {
+    topic: "🌋 79 AD Disaster",
+    q: "Who wrote the surviving eyewitness letters describing Mount Vesuvius burying Pompeii?",
+    opts: ["Emperor Titus", "Pliny the Younger", "Herodotus of Halicarnassus"],
+    ans: 1,
+    proof: "Teenage Roman writer Pliny the Younger watched the pine-tree-shaped ash cloud from Misenum while his uncle, Pliny the Elder, sailed straight toward the coast to rescue friends.",
+    nextDoc: "Last Day of Pompeii"
+  },
+  {
+    topic: "🧭 Apollo 11 Computer",
+    q: "What warning flashed inside Eagle seconds before Neil Armstrong landed on the Moon?",
+    opts: ["Error 404 Navigation Lost", "Program Alarm 1202", "Hull Breach Code Red"],
+    ans: 1,
+    proof: "Rendezvous radar flooded the Apollo Guidance Computer with data. Margaret Hamilton's priority-scheduling software dropped low-priority tasks cleanly so the lunar descent continued safely.",
+    nextDoc: "Software That Saved Apollo 11"
+  },
+  {
+    topic: "🚢 North Atlantic 1912",
+    q: "Roughly how many people could Titanic's 20 lifeboats legally hold out of ~2,224 onboard?",
+    opts: ["About 1,178 people", "All 2,224 people", "Under 400 people"],
+    ans: 0,
+    proof: "British Board of Trade rules dated back to smaller 1894 ships—so Titanic actually carried more boats than required by law, yet still only enough seats for just over half onboard.",
+    nextDoc: "Maritime Engineering Lessons"
+  },
+  {
+    topic: "📜 1494 Treaty",
+    q: "In 1494, which two kingdoms drew a line down the globe to split newly explored lands?",
+    opts: ["England & France", "Spain & Portugal", "Venice & the Ottoman Empire"],
+    ans: 1,
+    proof: "Under the Treaty of Tordesillas, Spain and Portugal split the non-European world along an Atlantic meridian—explaining why Brazil speaks Portuguese while neighbors speak Spanish.",
+    nextDoc: "When a Line Split the Planet"
+  },
+  {
+    topic: "🐍 Economic Backfire",
+    q: "What happened when colonial officials in Delhi offered cash rewards for every dead cobra?",
+    opts: ["Cobras vanished within 6 months", "People bred cobras to farm rewards", "Monkeys chased all cobras out"],
+    ans: 1,
+    proof: "When authorities realized locals were breeding cobras for payouts and canceled the program, breeders released their worthless snakes—leaving more cobras than before ('The Cobra Effect').",
+    nextDoc: "Unintended Consequences in History"
+  },
+  {
+    topic: "✈️ Kitty Hawk 1903",
+    q: "How long did the Wright brothers' historic very first powered airplane flight last?",
+    opts: ["12 seconds (120 feet)", "4 minutes (2 miles)", "18 minutes (5 miles)"],
+    ans: 0,
+    proof: "On December 17, 1903, Orville Wright stayed airborne for 12 seconds over 120 feet—shorter than the wingspan of a modern Boeing 747—before three more flights stretched to 59 seconds.",
+    nextDoc: "First 66 Years: Kitty Hawk to Moon"
+  },
+  {
+    topic: "🪨 Decoded in 1822",
+    q: "How many scripts were carved onto the Rosetta Stone allowing hieroglyphs to be unlocked?",
+    opts: ["Two scripts", "Three scripts", "Five scripts"],
+    ans: 1,
+    proof: "Carved in 196 BC in Greek, Demotic, and Egyptian Hieroglyphs, the same decree let Jean-François Champollion match Greek royal names to finally read 3,000 years of lost Egyptian texts.",
+    nextDoc: "Secrets of Ancient Egypt"
+  },
+  {
+    topic: "🔥 London 1666",
+    q: "Where did the Great Fire of London start after midnight on September 2, 1666?",
+    opts: ["A gunpowder barge on the Thames", "A bakery on Pudding Lane", "The royal stables at Whitehall"],
+    ans: 1,
+    proof: "Thomas Farriner's bakery oven sparked wooden housing packed tight after a dry summer. About 13,200 homes burned over four days—forcing modern fire insurance and brick building codes.",
+    nextDoc: "1666: How London Rebuilt"
+  },
+  {
+    topic: "🌌 Planetary Alignment",
+    q: "How often do outer planets line up closely enough for Voyager's 1977 four-planet Grand Tour?",
+    opts: ["Every 12 years", "Once every ~176 years", "Every 900 years"],
+    ans: 1,
+    proof: "Mathematician Gary Flandro spotted the ~176-year alignment in the 1960s—letting Voyager 2 slingshot past Jupiter, Saturn, Uranus, and Neptune using gravity instead of extra fuel.",
+    nextDoc: "Deep Space Trajectory Genius"
+  }
+];
+
+const topicEl = document.getElementById("topicEl");
+const roundEl = document.getElementById("roundEl");
+const phaseEl = document.getElementById("phaseEl");
+const timerEl = document.getElementById("timerEl");
+const ringEl = document.getElementById("ringEl");
+const questionEl = document.getElementById("questionEl");
+const optionsEl = document.getElementById("optionsEl");
+const proofCard = document.getElementById("proofCard");
+const proofKicker = document.getElementById("proofKicker");
+const proofText = document.getElementById("proofText");
+const barEl = document.getElementById("barEl");
+const ctaEl = document.getElementById("ctaEl");
+const nextQueueEl = document.getElementById("nextQueueEl");
+const uptimeEl = document.getElementById("uptimeEl");
+const clockUtc = document.getElementById("clockUtc");
+const sfxBtn = document.getElementById("sfxBtn");
+const musicBtn = document.getElementById("musicBtn");
+const bgMusic = document.getElementById("bgMusic");
+
+ringEl.style.strokeDasharray = `${RING_CIRC}`;
+
+let deck = [];
+let deckIdx = 0;
+let roundNum = 1;
+let stageStart = Date.now();
+let phase = "guess"; // "guess" | "reveal"
+let timeLeft = GUESS_SECS;
+let currentQ = QUESTIONS[0];
+let nextQ = QUESTIONS[1];
+let lastTickSec = -1;
+
+// Fisher-Yates shuffle so all 24 cards play before repeating
+function refillDeck() {
+  deck = QUESTIONS.map((_, i) => i);
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  deckIdx = 0;
+}
+function pullNextQuestion() {
+  if (deckIdx >= deck.length) refillDeck();
+  return QUESTIONS[deck[deckIdx++]];
+}
+
+// Web Audio SFX (soft countdown tick + reveal chime; fails silently if blocked)
+let sfxWanted = true;
+try { sfxWanted = localStorage.getItem("souls-quiz-sfx") !== "off"; } catch (e) {}
+let audioCtx = null;
+function ensureAudioCtx() {
+  if (!sfxWanted) return null;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!audioCtx) audioCtx = new Ctx();
+  if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+function playTone(freq, dur, gainVal, type = "sine") {
+  const ctx = ensureAudioCtx();
+  if (!ctx || ctx.state !== "running") return;
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(gainVal, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  } catch (e) {}
+}
+function syncSfxBtn() {
+  sfxBtn.classList.toggle("off", !sfxWanted);
+  sfxBtn.textContent = sfxWanted ? "🔔" : "🔕";
+}
+sfxBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  sfxWanted = !sfxWanted;
+  try { localStorage.setItem("souls-quiz-sfx", sfxWanted ? "on" : "off"); } catch (err) {}
+  syncSfxBtn();
+  if (sfxWanted) playTone(587.33, 0.14, 0.05);
+});
+syncSfxBtn();
+
+// Ambient music reusing existing Souls-On-Earth repository MP3s
+const TRACKS = [
+  "Cathedral%20of%20Stars.mp3",
+  "Felt%20Keys%20for%20Marchers.mp3",
+  "Faith%20build%20up.mp3",
+  "Through%2Bthe%20Foggy%20Gates.mp3"
+];
+const playlist = createPlaylist({ tracks: TRACKS });
+let musicWanted = true;
+let currentTrack = null;
+try { musicWanted = localStorage.getItem("souls-music") !== "off"; } catch (e) {}
+bgMusic.volume = 0.16;
+
+function cueMusic() {
+  const next = playlist.next();
+  if (!next) return false;
+  currentTrack = next;
+  bgMusic.src = next;
+  return true;
+}
+function syncMusicBtn() {
+  const playing = musicWanted && !bgMusic.paused && !bgMusic.muted;
+  musicBtn.classList.toggle("off", !playing);
+  musicBtn.textContent = playing ? "🔊" : "🔇";
+}
+async function startMusic() {
+  if (!musicWanted) return;
+  if (!currentTrack && !cueMusic()) return;
+  bgMusic.muted = false;
+  try { await bgMusic.play(); } catch (e) {}
+  syncMusicBtn();
+}
+musicBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (!bgMusic.paused && musicWanted) {
+    musicWanted = false;
+    bgMusic.pause();
+  } else {
+    musicWanted = true;
+    startMusic();
+  }
+  try { localStorage.setItem("souls-music", musicWanted ? "on" : "off"); } catch (err) {}
+  syncMusicBtn();
+});
+bgMusic.addEventListener("ended", () => { if (cueMusic()) startMusic(); });
+bgMusic.addEventListener("error", () => { if (currentTrack) playlist.retire(currentTrack); if (cueMusic()) startMusic(); });
+document.addEventListener("pointerdown", () => { ensureAudioCtx(); if (musicWanted && bgMusic.paused) startMusic(); }, { once: true });
+syncMusicBtn();
+if (musicWanted) startMusic();
+
+const LETTERS = ["A", "B", "C"];
+function renderQuestion(q) {
+  topicEl.textContent = q.topic;
+  roundEl.textContent = `ROUND #${String(roundNum).padStart(2, "0")}`;
+  questionEl.textContent = q.q;
+  nextQueueEl.textContent = nextQ.topic.includes(" ") ? nextQ.topic.slice(nextQ.topic.indexOf(" ") + 1) : nextQ.topic;
+
+  optionsEl.innerHTML = "";
+  q.opts.forEach((label, idx) => {
+    const row = document.createElement("div");
+    row.className = "opt";
+    row.dataset.idx = String(idx);
+    row.innerHTML = `
+      <div class="opt-fill"></div>
+      <div class="opt-key mono">${LETTERS[idx]}</div>
+      <div class="opt-text"></div>
+      <div class="opt-badge mono"></div>
+    `;
+    row.querySelector(".opt-text").textContent = label;
+    optionsEl.appendChild(row);
+  });
+
+  proofCard.classList.add("waiting");
+  proofKicker.textContent = "⚡ THINK FAST — VOTE BEFORE THE LOCK";
+  proofText.textContent = "Drop A, B, or C in the live chat right now before the countdown hits zero!";
+  ctaEl.textContent = "👇 COMMENT A, B, OR C IN LIVE CHAT NOW! 👇";
+}
+
+function enterReveal() {
+  phase = "reveal";
+  timeLeft = REVEAL_SECS;
+  phaseEl.textContent = "ANSWER REVEALED · CHECK YOUR GUESS";
+  phaseEl.className = "phase-label reveal";
+  ringEl.setAttribute("class", "ring-fg reveal");
+  barEl.className = "bar-fill reveal";
+
+  const rows = optionsEl.querySelectorAll(".opt");
+  rows.forEach((row) => {
+    const idx = Number(row.dataset.idx);
+    const fill = row.querySelector(".opt-fill");
+    const badge = row.querySelector(".opt-badge");
+    if (idx === currentQ.ans) {
+      row.classList.add("correct");
+      fill.style.width = "100%";
+      badge.textContent = "✓ CORRECT";
+    } else {
+      row.classList.add("wrong");
+      fill.style.width = "0%";
+      badge.textContent = "";
+    }
+  });
+
+  proofCard.classList.remove("waiting");
+  proofKicker.textContent = `✓ VERIFIED FACT · ${currentQ.nextDoc.toUpperCase()}`;
+  proofText.textContent = currentQ.proof;
+  ctaEl.textContent = "🔥 DID YOU GET IT RIGHT? TYPE SCORE IN CHAT! 🔥";
+
+  playTone(659.25, 0.20, 0.06);
+  setTimeout(() => playTone(880, 0.30, 0.05), 110);
+}
+
+function startGuessRound() {
+  phase = "guess";
+  timeLeft = GUESS_SECS;
+  currentQ = nextQ;
+  nextQ = pullNextQuestion();
+  roundNum += 1;
+  phaseEl.textContent = "GUESS BEFORE THE TIMER HITS ZERO";
+  phaseEl.className = "phase-label";
+  ringEl.setAttribute("class", "ring-fg");
+  barEl.className = "bar-fill";
+  renderQuestion(currentQ);
+}
+
+refillDeck();
+currentQ = pullNextQuestion();
+nextQ = pullNextQuestion();
+renderQuestion(currentQ);
+if (new URLSearchParams(location.search).get("preview") === "reveal") {
+  enterReveal();
+}
+
+let lastFrame = Date.now();
+function loop() {
+  const now = Date.now();
+  const dt = Math.min(1, (now - lastFrame) / 1000);
+  lastFrame = now;
+  timeLeft = Math.max(0, timeLeft - dt);
+
+  const total = phase === "guess" ? GUESS_SECS : REVEAL_SECS;
+  const frac = timeLeft / total;
+  const displaySec = Math.ceil(timeLeft);
+
+  timerEl.textContent = String(displaySec);
+  ringEl.style.strokeDashoffset = String(RING_CIRC * (1 - frac));
+  barEl.style.width = `${Math.max(0, frac * 100).toFixed(2)}%`;
+
+  if (phase === "guess") {
+    const urgent = displaySec <= 5;
+    phaseEl.classList.toggle("urgent", urgent);
+    ringEl.setAttribute("class", urgent ? "ring-fg urgent" : "ring-fg");
+    if (urgent && displaySec > 0 && displaySec !== lastTickSec) {
+      playTone(440, 0.07, 0.035, "triangle");
+    }
+    lastTickSec = displaySec;
+  }
+
+  if (timeLeft <= 0) {
+    lastTickSec = -1;
+    if (phase === "guess") enterReveal();
+    else startGuessRound();
+  }
+
+  // Update header live clock & uptime
+  const up = Math.floor((now - stageStart) / 1000);
+  const mm = String(Math.floor(up / 60)).padStart(2, "0");
+  const ss = String(up % 60).padStart(2, "0");
+  uptimeEl.textContent = `${mm}:${ss}`;
+  clockUtc.textContent = new Date(now).toISOString().slice(11, 16) + " UTC";
+
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
