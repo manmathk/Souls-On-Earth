@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>World Population Live · Vertical</title>
+<meta name="viewport" content="width=1080">
+<!--
+  9:16 live world-population counter for a vertical YouTube live stream (PRISM Live Studio / OBS browser source).
+  Canvas: 1080 x 1920. Key content stays inside the phone-safe area (YouTube's buttons cover the right edge and the
+  bottom ~22% of a vertical live), so nothing important sits there.
+  Numbers are ESTIMATES computed from the clock using UN World Population Prospects 2024 rates; every viewer sees the
+  same number because the count is a function of time, not a random ticker.
+  URL options:  ?tz=Asia/Kolkata  (which day "today" means; default UTC)
+                ?handle=@historywarrior77  (shown in the corner)
+-->
+<style>
+  :root { --bg:#07090E; --panel:#111622; --line:#1F2737; --cream:#F2EBDD; --dim:#8C93A3; --red:#FF4A3D; --green:#3DDC84; --gold:#F5C451; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:var(--bg); color:var(--cream);
+    font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+  .num { font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; font-variant-numeric: tabular-nums; }
+  #bgfx { position:absolute; inset:0; }
+  .wrap { position:absolute; left:60px; top:110px; width:860px; }   /* right 160px kept clear for YouTube's buttons */
+
+  .top { display:flex; align-items:center; gap:22px; }
+  .live { background:var(--red); color:#fff; font-weight:900; font-size:34px; letter-spacing:2px; padding:8px 22px; border-radius:10px;
+    box-shadow:0 0 30px rgba(255,74,61,.55); }
+  .live::before { content:""; display:inline-block; width:16px; height:16px; border-radius:50%; background:#fff; margin-right:12px; vertical-align:2px; animation:blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity:.25 } }
+  .clock { font-size:34px; color:var(--dim); }
+
+  .title { margin-top:28px; font-size:66px; font-weight:900; letter-spacing:1px; line-height:1.05; }
+  .title span { color:var(--gold); }
+
+  .hook { margin-top:22px; height:128px; font-size:50px; font-weight:800; line-height:1.18; color:#fff; }
+  .hook b { color:var(--gold); }
+  .hook.fade { animation:fade .6s ease; }
+  @keyframes fade { from { transform:translateY(16px) scale(.98) } to { transform:none } }
+
+  .popcard { margin-top:14px; background:linear-gradient(180deg,#141B2A,#0E131E); border:2px solid var(--line); border-radius:28px; padding:34px 34px 30px; }
+  .label { font-size:30px; font-weight:800; letter-spacing:3px; color:var(--dim); text-transform:uppercase; }
+  #pop { font-size:104px; font-weight:800; color:#fff; margin-top:10px; letter-spacing:-2px; white-space:nowrap; text-shadow:0 0 40px rgba(245,196,81,.25); }
+  #pop .tick { color:var(--gold); }
+  .sub { margin-top:10px; font-size:32px; color:var(--dim); }
+  .sub b { color:var(--green); }
+
+  .globe { position:relative; height:300px; margin-top:14px; }
+  #globe { position:absolute; left:50%; top:0; transform:translateX(-50%); }
+
+  .row { display:flex; gap:22px; margin-top:8px; }
+  .card { flex:1; background:var(--panel); border:2px solid var(--line); border-radius:24px; padding:24px 26px; position:relative; overflow:hidden; }
+  .card .big { font-size:66px; font-weight:800; margin-top:8px; white-space:nowrap; }
+  .card .rate { font-size:28px; color:var(--dim); margin-top:4px; }
+  .births .big { color:var(--green); } .deaths .big { color:var(--red); }
+  .flash { position:absolute; inset:0; pointer-events:none; opacity:0; }
+  .births .flash { background:radial-gradient(circle at 80% 30%, rgba(61,220,132,.35), transparent 60%); }
+  .deaths .flash { background:radial-gradient(circle at 80% 30%, rgba(255,74,61,.35), transparent 60%); }
+  .flash.on { animation:pulse .7s ease-out; }
+  @keyframes pulse { 0% { opacity:1 } 100% { opacity:0 } }
+
+  .race { margin-top:22px; }
+  .bar { margin-top:12px; height:46px; border-radius:23px; background:var(--red); overflow:hidden; position:relative; }
+  .bar i { position:absolute; left:0; top:0; bottom:0; background:var(--green); border-radius:23px 0 0 23px; transition:width .5s; }
+  .bar span { position:absolute; top:50%; transform:translateY(-50%); font-size:26px; font-weight:900; color:#04140A; }
+  .bar .l { left:20px; } .bar .r { right:20px; color:#fff; }
+
+  .minute { margin-top:20px; font-size:36px; font-weight:700; }
+  .minute .g { color:var(--green); } .minute .r { color:var(--red); }
+
+  .src { margin-top:22px; font-size:22px; color:#5E6677; line-height:1.4; }
+  
+
+  .pops { position:absolute; inset:0; pointer-events:none; }
+  .pp { position:absolute; font-weight:900; font-size:40px; animation:rise 1.6s ease-out forwards; }
+  @keyframes rise { 0% { opacity:0; transform:translateY(10px) scale(.8) } 15% { opacity:1 } 100% { opacity:0; transform:translateY(-120px) scale(1.15) } }
+</style>
+</head>
+<body>
+<canvas id="bgfx" width="1080" height="1920"></canvas>
+<div class="wrap">
+  <div class="top"><div class="live">LIVE</div><div class="clock num" id="clock"></div></div>
+  <div class="title">WORLD POPULATION <span>RIGHT NOW</span></div>
+  <div class="hook" id="hook"></div>
+
+  <div class="popcard">
+    <div class="label">People on Earth (estimate)</div>
+    <div class="num" id="pop"></div>
+    <div class="sub">Since this stream began: <b class="num" id="since">+0</b></div>
+  </div>
+
+  <div class="globe"><canvas id="globe" width="300" height="300"></canvas></div>
+
+  <div class="row">
+    <div class="card births"><div class="flash" id="fb"></div><div class="label">Born today</div><div class="big num" id="born"></div><div class="rate">≈ 4.2 every second</div></div>
+    <div class="card deaths"><div class="flash" id="fd"></div><div class="label">Died today</div><div class="big num" id="died"></div><div class="rate">≈ 2.0 every second</div></div>
+  </div>
+
+  <div class="race">
+    <div class="label">Births vs deaths today</div>
+    <div class="bar"><i id="barG"></i><span class="l" id="barL"></span><span class="r" id="barR"></span></div>
+  </div>
+
+  <div class="minute" id="minute"></div>
+  <div class="src" id="src"></div>
+</div>
+<div class="pops" id="pops"></div>
+
+<script>
+// ── the model: estimates from UN World Population Prospects 2024 (medium variant) ──
+// ~132 million births and ~62 million deaths a year; world population ≈ 8.232 billion on 1 July 2025.
+const YEAR = 365.2425 * 86400;
+const BIRTHS_PER_S = 132.0e6 / YEAR;            // ≈ 4.18
+const DEATHS_PER_S = 62.0e6 / YEAR;             // ≈ 1.96
+const ANCHOR_T = Date.UTC(2025, 6, 1) / 1000;   // 1 July 2025, 00:00 UTC
+const ANCHOR_POP = 8.232e9;
+const q = new URLSearchParams(location.search);
+const TZ = q.get('tz') || 'UTC';
+document.getElementById('src').textContent = (q.get('handle') ? q.get('handle') + ' · ' : '') + 'Live estimate computed from UN World Population Prospects 2024 rates (population.un.org/wpp). Not an official count. "Today" = ' + TZ + ' day.';
+
+const popAt = (t) => ANCHOR_POP + (BIRTHS_PER_S - DEATHS_PER_S) * (t - ANCHOR_T);
+const fmt = (n) => Math.floor(n).toLocaleString('en-US');
+function dayStart(tSec) {                       // midnight of the current day in TZ, as epoch seconds
+  const d = new Date(tSec * 1000);
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(d).map((x) => [x.type, x.value]));
+  const secsIntoDay = (+p.hour) * 3600 + (+p.minute) * 60 + (+p.second) + (d.getMilliseconds() / 1000);
+  return tSec - secsIntoDay;
+}
+
+// ── rotating hooks (the first 3 seconds decide whether a phone viewer stays) ──
+const HOOKS = [
+  'How many babies will be born <b>while you watch?</b>',
+  'Every second, about <b>4 babies</b> are born.',
+  'Stay one minute: about <b>250 babies</b> will be born.',
+  'Where are you watching from? <b>Comment your country 👇</b>',
+  'Earth gains about <b>190,000 people</b> every day.',
+  'Guess: how many births <b>by midnight?</b> 👇',
+];
+let hookI = -1;
+function nextHook() { hookI = (hookI + 1) % HOOKS.length; const h = document.getElementById('hook'); h.classList.remove('fade'); void h.offsetWidth; h.innerHTML = HOOKS[hookI]; h.classList.add('fade'); }
+nextHook(); setInterval(nextHook, 7000);
+
+// ── globe: a slowly turning dotted sphere ──
+const G = document.getElementById('globe').getContext('2d');
+const DOTS = []; for (let i = 0; i < 1400; i++) { const y = 1 - (i / 1399) * 2, r = Math.sqrt(1 - y * y), th = i * 2.399963; DOTS.push([Math.cos(th) * r, y, Math.sin(th) * r]); }
+const land = (lat, lon) => { // a rough, hand-made land mask so continents read as brighter dots
+  const L = [[50, -100, 25, 35], [-15, -60, 22, 18], [50, 15, 15, 30], [5, 20, 25, 20], [45, 90, 25, 45], [-25, 135, 12, 18], [70, -40, 8, 18], [20, 78, 10, 8]];
+  return L.some(([a, o, ra, ro]) => ((lat - a) / ra) ** 2 + ((((lon - o + 540) % 360) - 180) / ro) ** 2 < 1);
+};
+const DLAND = DOTS.map(([x, y, z]) => land(Math.asin(y) * 57.3, Math.atan2(z, x) * 57.3));
+function drawGlobe(t) {
+  G.clearRect(0, 0, 300, 300); const R = 138, cx = 150, cy = 150, a = t * 0.12;
+  const gr = G.createRadialGradient(cx - 60, cy - 70, 20, cx, cy, R + 10); gr.addColorStop(0, '#1C2A44'); gr.addColorStop(1, '#0A0F1A');
+  G.fillStyle = gr; G.beginPath(); G.arc(cx, cy, R, 0, 7); G.fill();
+  for (let i = 0; i < DOTS.length; i++) { const [x, y, z] = DOTS[i]; const X = x * Math.cos(a) - z * Math.sin(a), Z = x * Math.sin(a) + z * Math.cos(a); if (Z < 0) continue;
+    G.fillStyle = DLAND[i] ? `rgba(61,220,132,${0.35 + Z * 0.65})` : `rgba(120,140,180,${0.08 + Z * 0.18})`; G.beginPath(); G.arc(cx + X * R, cy - y * R, DLAND[i] ? 2.6 : 1.6, 0, 7); G.fill(); }
+  G.strokeStyle = 'rgba(245,196,81,.35)'; G.lineWidth = 3; G.beginPath(); G.arc(cx, cy, R + 6, 0, 7); G.stroke();
+}
+
+// ── faint background stars ──
+const B = document.getElementById('bgfx').getContext('2d');
+function drawBg(t) { B.fillStyle = '#07090E'; B.fillRect(0, 0, 1080, 1920); for (let i = 0; i < 160; i++) { const x = (Math.sin(i * 91.7) * 0.5 + 0.5) * 1080, y = (Math.sin(i * 47.3) * 0.5 + 0.5) * 1920, tw = 0.25 + 0.25 * Math.sin(t * 1.5 + i); B.fillStyle = `rgba(200,210,235,${tw * 0.35})`; B.fillRect(x, y, 2, 2); } }
+
+// ── +1 / −1 pops when a whole birth or death ticks over ──
+const pops = document.getElementById('pops');
+function pop(text, color, x, y) { const e = document.createElement('div'); e.className = 'pp'; e.textContent = text; e.style.color = color; e.style.left = (x + Math.random() * 120) + 'px'; e.style.top = y + 'px'; pops.appendChild(e); setTimeout(() => e.remove(), 1700); }
+function flash(id) { const f = document.getElementById(id); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
+
+const START = Date.now() / 1000;
+let lastB = null, lastD = null;
+function frame() {
+  const t = Date.now() / 1000, ds = dayStart(t), sinceDay = t - ds;
+  const p = popAt(t), s = fmt(p);
+  document.getElementById('pop').innerHTML = s.slice(0, -3) + '<span class="tick">' + s.slice(-3) + '</span>';
+  document.getElementById('since').textContent = '+' + fmt(popAt(t) - popAt(START));
+  const born = BIRTHS_PER_S * sinceDay, died = DEATHS_PER_S * sinceDay;
+  document.getElementById('born').textContent = fmt(born);
+  document.getElementById('died').textContent = fmt(died);
+  const share = born / (born + died || 1);
+  document.getElementById('barG').style.width = (share * 100).toFixed(1) + '%';
+  document.getElementById('barL').textContent = 'BIRTHS ' + Math.round(share * 100) + '%';
+  document.getElementById('barR').textContent = Math.round((1 - share) * 100) + '% DEATHS';
+  document.getElementById('minute').innerHTML = 'In the last minute: <span class="g num">+' + Math.round(BIRTHS_PER_S * 60) + ' born</span> · <span class="r num">−' + Math.round(DEATHS_PER_S * 60) + ' died</span>';
+  document.getElementById('clock').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZoneName: 'short' }).format(new Date(t * 1000));
+  const B0 = Math.floor(born), D0 = Math.floor(died);
+  if (lastB !== null && B0 > lastB) { flash('fb'); const r = document.querySelector('.births').getBoundingClientRect(); pop('+1', '#3DDC84', r.left + r.width - 200, r.top - 10); }
+  if (lastD !== null && D0 > lastD) { flash('fd'); const r = document.querySelector('.deaths').getBoundingClientRect(); pop('−1', '#FF4A3D', r.left + r.width - 200, r.top - 10); }
+  lastB = B0; lastD = D0;
+  drawBg(t); drawGlobe(t);
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>
